@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ds="carbon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cenário B — Dashboard de Tráfego de Redes | Carbon Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--cds-background, #161616);
+      color: var(--cds-text-primary, #f4f4f4);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    
+    .app-header {
+      background: #000;
+      border-bottom: 1px solid #393939;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-logo { font-size: 14px; font-weight: 600; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+    .header-logo span { font-size: 18px; }
+    .header-right { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--cds-text-secondary); }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--cds-support-success);
+    }
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--cds-support-success);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:.4; transform:scale(1.3); }
+    }
+
+    
+    .layout { display: flex; flex: 1; }
+
+    .sidebar {
+      width: 200px; flex-shrink: 0;
+      background: #262626;
+      border-right: 1px solid #393939;
+      padding-top: 8px;
+    }
+    .nav-item {
+      padding: 12px 16px; font-size: 14px; cursor: pointer;
+      color: var(--cds-text-secondary);
+      border-left: 3px solid transparent;
+      transition: all .15s;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-item:hover { background: #333; color: var(--cds-text-primary); }
+    .nav-item.active { background: #333; color: var(--cds-text-primary); border-left-color: var(--cds-interactive); }
+
+    .main { flex: 1; padding: 20px; overflow-y: auto; }
+
+    
+    .screen { display: none; flex-direction: column; gap: 16px; }
+    .screen.active { display: flex; }
+
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #393939; border: 1px solid #393939; }
+    .stat-tile {
+      background: #262626; padding: 16px 20px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-tile .s-label { font-size: 12px; color: var(--cds-text-secondary); text-transform: uppercase; letter-spacing: .6px; }
+    .stat-tile .s-value { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 700; }
+    .stat-tile .s-sub { font-size: 12px; color: var(--cds-text-secondary); }
+
+    
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; font-size: 11px; font-weight: 600;
+      border-radius: 0; letter-spacing: .3px;
+    }
+    .tag-online  { background: rgba(66,190,101,.15); color: var(--cds-support-success); }
+    .tag-warning { background: rgba(241,194,27,.15); color: var(--cds-support-warning); }
+    .tag-offline { background: rgba(255,131,137,.15); color: var(--cds-support-error); }
+    .tag-idle    { background: rgba(69,137,255,.12); color: var(--cds-support-info); }
+
+    
+    .panel {
+      background: #262626; border: 1px solid #393939;
+    }
+    .panel-header {
+      padding: 12px 16px; border-bottom: 1px solid #393939;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; letter-spacing: .3px;
+    }
+    .panel-header .actions { display: flex; gap: 8px; }
+
+    
+    .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+    
+    .sparkline-wrap { padding: 16px; }
+    .sparkline-label { font-size: 11px; color: var(--cds-text-secondary); margin-bottom: 8px; text-transform: uppercase; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 80px; }
+    .bar {
+      flex: 1; border-radius: 1px 1px 0 0;
+      background: var(--cds-interactive);
+      opacity: .7; transition: opacity .2s;
+    }
+    .bar:hover { opacity: 1; }
+
+    
+    .donut-wrap { padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      padding: 10px 16px; text-align: left;
+      font-size: 11px; font-weight: 600;
+      color: var(--cds-text-secondary); text-transform: uppercase; letter-spacing: .5px;
+      background: #333; border-bottom: 1px solid #393939;
+    }
+    tbody tr { border-bottom: 1px solid #333; transition: background .1s; }
+    tbody tr:hover { background: #2e2e2e; }
+    tbody td { padding: 10px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+    td.name-col { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; }
+
+    
+    .progress-wrap { display: flex; align-items: center; gap: 8px; }
+    .progress-bar { flex: 1; height: 6px; background: #393939; border-radius: 0; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 0; transition: width .5s; }
+    .p-ok   { background: var(--cds-support-success); }
+    .p-warn { background: var(--cds-support-warning); }
+    .p-crit { background: var(--cds-support-error); }
+
+    
+    .alert-list { padding: 0; }
+    .alert-item {
+      padding: 12px 16px; border-bottom: 1px solid #333;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .alert-item:last-child { border-bottom: none; }
+    .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .alert-content { flex: 1; }
+    .alert-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .alert-meta { font-size: 11px; color: var(--cds-text-secondary); font-family: 'IBM Plex Mono', monospace; }
+    .alert-sev { font-size: 11px; padding: 2px 8px; font-weight: 700; letter-spacing: .5px; }
+    .sev-crit { background: rgba(255,131,137,.2); color: var(--cds-support-error); }
+    .sev-warn { background: rgba(241,194,27,.2); color: var(--cds-support-warning); }
+    .sev-info { background: rgba(69,137,255,.15); color: var(--cds-support-info); }
+
+    
+    .cds-btn {
+      height: 32px; padding: 0 16px; font-size: 13px; font-weight: 500;
+      border: 1px solid transparent; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s; border-radius: 0;
+    }
+    .cds-btn-primary { background: var(--cds-interactive); color: #fff; }
+    .cds-btn-primary:hover { background: #4589FF; }
+    .cds-btn-ghost { background: transparent; color: var(--cds-text-primary); border-color: #6f6f6f; }
+    .cds-btn-ghost:hover { background: #333; }
+    .cds-btn-danger { background: var(--cds-support-error); color: #fff; }
+
+    
+    .handoff-block { background: #262626; border: 1px solid #393939; padding: 20px; margin-bottom: 16px; }
+    .handoff-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; letter-spacing: .3px; }
+    .token-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .token-chip { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #1c1c1c; border: 1px solid #393939; padding: 2px 8px; color: var(--cds-link-primary); }
+    .color-chip { width: 18px; height: 18px; border-radius: 2px; flex-shrink: 0; border: 1px solid #393939; }
+    .token-desc { font-size: 12px; color: var(--cds-text-secondary); }
+
+    
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: #262626; border: 1px solid #525252; width: 480px; max-width: 95vw; }
+    .modal-header { padding: 16px; border-bottom: 1px solid #393939; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .modal-close { background: none; border: none; color: var(--cds-text-secondary); font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 20px; font-size: 14px; line-height: 1.6; }
+    .modal-footer { padding: 14px 16px; border-top: 1px solid #393939; display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-logo"><span></span> NetWatch — Monitoramento de Tráfego</div>
+  <div class="header-right">
+    <span style="font-family:'IBM Plex Mono';font-size:11px;" id="clock"></span>
+    <div class="live-badge"><div class="pulse"></div> AO VIVO</div>
+    <span>Carbon DS · Cenário B</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-item active" onclick="nav('tela1',this)"><span></span> Visão Geral</div>
+    <div class="nav-item" onclick="nav('tela2',this)"><span></span> Servidores</div>
+    <div class="nav-item" onclick="nav('tela3',this)"><span></span> Alertas</div>
+    <div class="nav-item" onclick="nav('handoff',this)"><span></span> Handoff</div>
+  </nav>
+
+  <main class="main">
+
+    
+    <section id="tela1" class="screen active">
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div class="s-label">Servidores Online</div>
+          <div class="s-value" style="color:var(--cds-support-success);">247</div>
+          <div class="s-sub">de 260 total</div>
+        </div>
+        <div class="stat-tile">
+          <div class="s-label">Tráfego Total</div>
+          <div class="s-value" style="color:var(--cds-text-primary);" id="traffic">4.83 Gbps</div>
+          <div class="s-sub">pico: 6.2 Gbps</div>
+        </div>
+        <div class="stat-tile">
+          <div class="s-label">Alertas Ativos</div>
+          <div class="s-value" style="color:var(--cds-support-error);">13</div>
+          <div class="s-sub">3 críticos</div>
+        </div>
+        <div class="stat-tile">
+          <div class="s-label">Latência Média</div>
+          <div class="s-value" style="color:var(--cds-support-warning);" id="latency">48 ms</div>
+          <div class="s-sub">SLA: &lt; 100ms</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        
+        <div class="panel">
+          <div class="panel-header">
+            <span>TRÁFEGO (Última Hora)</span>
+            <div class="actions">
+              <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">1h</button>
+              <button class="cds-btn cds-btn-primary" style="height:26px;font-size:12px;">6h</button>
+              <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">24h</button>
+            </div>
+          </div>
+          <div class="sparkline-wrap">
+            <div class="sparkline-label">Gbps</div>
+            <div class="bar-chart" id="barChart"></div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--cds-text-secondary);margin-top:6px;font-family:'IBM Plex Mono';">
+              <span>-60min</span><span>-45min</span><span>-30min</span><span>-15min</span><span>Agora</span>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="panel">
+          <div class="panel-header">PROTOCOLOS</div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+              
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#393939" stroke-width="20"/>
+              
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#4589FF" stroke-width="20"
+                stroke-dasharray="127.2 282.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#42BE65" stroke-width="20"
+                stroke-dasharray="84.8 282.7" stroke-dashoffset="-127.2" transform="rotate(-90 60 60)"/>
+              
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#F1C21B" stroke-width="20"
+                stroke-dasharray="42.4 282.7" stroke-dashoffset="-212" transform="rotate(-90 60 60)"/>
+              
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#FF8389" stroke-width="20"
+                stroke-dasharray="28.3 282.7" stroke-dashoffset="-254.4" transform="rotate(-90 60 60)"/>
+              <text x="60" y="65" text-anchor="middle" font-size="11" fill="#f4f4f4" font-family="'IBM Plex Sans'">Total</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-row"><div class="legend-dot" style="background:#4589FF;"></div><span>HTTP/S — 45%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#42BE65;"></div><span>TCP — 30%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#F1C21B;"></div><span>UDP — 15%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:#FF8389;"></div><span>Outros — 10%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="tela2" class="screen">
+      <div class="panel">
+        <div class="panel-header">
+          <span>INVENTÁRIO DE SERVIDORES — 260 total</span>
+          <div class="actions">
+            <button class="cds-btn cds-btn-ghost"> Exportar</button>
+            <button class="cds-btn cds-btn-primary">+ Adicionar</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Hostname</th>
+              <th>IP</th>
+              <th>Status</th>
+              <th>CPU</th>
+              <th>RAM</th>
+              <th>Tráfego</th>
+              <th>Uptime</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="serverTable"></tbody>
+        </table>
+        <div style="padding:10px 16px;border-top:1px solid #393939;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12px;color:var(--cds-text-secondary);">
+          Exibindo 1–10 de 260
+          <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">‹</button>
+          <button class="cds-btn cds-btn-primary" style="height:26px;font-size:12px;">1</button>
+          <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">2</button>
+          <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">3</button>
+          <button class="cds-btn cds-btn-ghost" style="height:26px;font-size:12px;">›</button>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="tela3" class="screen">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-tile"><div class="s-label">Críticos</div><div class="s-value" style="color:var(--cds-support-error);">3</div></div>
+        <div class="stat-tile"><div class="s-label">Avisos</div><div class="s-value" style="color:var(--cds-support-warning);">10</div></div>
+        <div class="stat-tile"><div class="s-label">Informativos</div><div class="s-value" style="color:var(--cds-support-info);">24</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span>ALERTAS ATIVOS</span>
+          <button class="cds-btn cds-btn-ghost">Limpar Todos</button>
+        </div>
+        <div class="alert-list">
+          <div class="alert-item">
+            <div class="alert-icon" style="color:var(--cds-support-error);"></div>
+            <div class="alert-content">
+              <div class="alert-title">CPU crítico — srv-prod-07</div>
+              <div class="alert-meta">192.168.1.107 · 09/04/2026 14:32:01 · Duração: 18min</div>
+            </div>
+            <span class="alert-sev sev-crit">CRÍTICO</span>
+            <button class="cds-btn cds-btn-danger" style="margin-left:8px;" onclick="openModal('srv-prod-07')">Resolver</button>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon" style="color:var(--cds-support-error);"></div>
+            <div class="alert-content">
+              <div class="alert-title">Perda de pacotes > 15% — sw-core-01</div>
+              <div class="alert-meta">10.0.0.1 · 09/04/2026 14:15:44</div>
+            </div>
+            <span class="alert-sev sev-crit">CRÍTICO</span>
+            <button class="cds-btn cds-btn-danger" style="margin-left:8px;" onclick="openModal('sw-core-01')">Resolver</button>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon" style="color:var(--cds-support-warning);"></div>
+            <div class="alert-content">
+              <div class="alert-title">Disco > 85% — srv-db-02</div>
+              <div class="alert-meta">192.168.2.12 · 09/04/2026 13:50:10</div>
+            </div>
+            <span class="alert-sev sev-warn">AVISO</span>
+            <button class="cds-btn cds-btn-ghost" style="margin-left:8px;">Ignorar</button>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon" style="color:var(--cds-support-warning);"></div>
+            <div class="alert-content">
+              <div class="alert-title">RAM > 78% — srv-app-11</div>
+              <div class="alert-meta">192.168.3.45 · 09/04/2026 13:21:00</div>
+            </div>
+            <span class="alert-sev sev-warn">AVISO</span>
+            <button class="cds-btn cds-btn-ghost" style="margin-left:8px;">Ignorar</button>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon" style="color:var(--cds-support-info);"></div>
+            <div class="alert-content">
+              <div class="alert-title">Reinicialização programada — srv-bkp-03</div>
+              <div class="alert-meta">192.168.5.3 · 09/04/2026 15:00:00 (agendado)</div>
+            </div>
+            <span class="alert-sev sev-info">INFO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="handoff" class="screen">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;"> Especificação de Handoff</h2>
+      <p style="font-size:13px;color:var(--cds-text-secondary);margin-bottom:16px;">Design System: <strong>Carbon Design System (IBM)</strong> · Tema Dark (Gray 100) · Cenário B</p>
+
+      <div class="handoff-block">
+        <div class="handoff-title"> Tokens de Cor — Tema Gray 100 (Modo Noturno)</div>
+        <div class="token-row"><div class="color-chip" style="background:#161616;"></div><span class="token-chip">cds-background</span><span class="token-desc">#161616 — Fundo base da aplicação</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#262626;"></div><span class="token-chip">cds-layer-01</span><span class="token-desc">#262626 — Fundo dos painéis e cards</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#4589FF;"></div><span class="token-chip">cds-interactive</span><span class="token-desc">#4589FF — Botões primários, bordas ativas</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#42BE65;"></div><span class="token-chip">cds-support-success</span><span class="token-desc">#42BE65 — Status Online, métricas ok</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#F1C21B;"></div><span class="token-chip">cds-support-warning</span><span class="token-desc">#F1C21B — Alertas de aviso, limiares</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#FF8389;"></div><span class="token-chip">cds-support-error</span><span class="token-desc">#FF8389 — Status Offline, alertas críticos</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#F4F4F4;"></div><span class="token-chip">cds-text-primary</span><span class="token-desc">#F4F4F4 — Texto principal</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#C6C6C6;"></div><span class="token-chip">cds-text-secondary</span><span class="token-desc">#C6C6C6 — Labels, metadados</span></div>
+      </div>
+
+      <div class="handoff-block">
+        <div class="handoff-title"> Tokens de Tipografia — IBM Plex Sans</div>
+        <div style="font-size:12px;color:var(--cds-text-secondary);display:flex;flex-direction:column;gap:8px;">
+          <div><span class="token-chip">productive-heading-04</span> — IBM Plex Sans, 28px, SemiBold, line-height 36px — Títulos de tela</div>
+          <div><span class="token-chip">body-01</span> — IBM Plex Sans, 14px, Regular, line-height 20px — Corpo de texto</div>
+          <div><span class="token-chip">label-01</span> — IBM Plex Sans, 12px, Regular, line-height 16px — Labels de campos</div>
+          <div><span class="token-chip">code-01</span> — IBM Plex Mono, 12px, Regular — IPs, métricas numéricas</div>
+        </div>
+      </div>
+
+      <div class="handoff-block">
+        <div class="handoff-title"> Espaçamento (Base 8px)</div>
+        <div style="font-size:12px;color:var(--cds-text-secondary);line-height:1.8;">
+          <div><span class="token-chip">spacing-03</span> → 8px (gap interno de tags)</div>
+          <div><span class="token-chip">spacing-04</span> → 12px (padding de linhas de tabela)</div>
+          <div><span class="token-chip">spacing-05</span> → 16px (padding de painéis)</div>
+          <div><span class="token-chip">spacing-06</span> → 20px (gaps entre componentes)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Resolver Alerta — <span id="modalHost"></span></span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Confirme a ação de resolução para o host <strong id="modalHost2"></strong>.</p>
+      <p style="margin-top:12px;font-size:13px;color:var(--cds-text-secondary);">Esta ação irá silenciar o alerta por 30 minutos e registrar uma ocorrência no log de incidentes.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="cds-btn cds-btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="cds-btn cds-btn-danger" onclick="closeModal()">Confirmar Resolução</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  
+  function tick() {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('pt-BR');
+  }
+  tick(); setInterval(tick, 1000);
+
+  
+  const trafficVals = ['4.83 Gbps','4.79 Gbps','4.91 Gbps','4.85 Gbps','5.02 Gbps','4.77 Gbps'];
+  let ti = 0;
+  setInterval(() => {
+    document.getElementById('traffic').textContent = trafficVals[ti++ % trafficVals.length];
+  }, 2000);
+
+  
+  const latVals = ['48 ms','52 ms','45 ms','61 ms','49 ms'];
+  let li = 0;
+  setInterval(() => {
+    document.getElementById('latency').textContent = latVals[li++ % latVals.length];
+  }, 3000);
+
+  
+  const barData = [28,42,55,38,70,63,48,55,80,72,65,58,85,91,78,62,48,53,67,74];
+  const barChart = document.getElementById('barChart');
+  const maxVal = Math.max(...barData);
+  barData.forEach(v => {
+    const b = document.createElement('div');
+    b.className = 'bar';
+    const pct = (v / maxVal) * 100;
+    b.style.height = pct + '%';
+    if (pct > 85) b.style.background = 'var(--cds-support-error)';
+    else if (pct > 65) b.style.background = 'var(--cds-support-warning)';
+    barChart.appendChild(b);
+  });
+
+  
+  const servers = [
+    ['srv-prod-01','192.168.1.101','online','34%','62%','1.2 Gbps','99.9%'],
+    ['srv-prod-07','192.168.1.107','critical','97%','88%','0.8 Gbps','99.1%'],
+    ['srv-db-02','192.168.2.12','warning','52%','91%','320 Mbps','99.7%'],
+    ['srv-app-11','192.168.3.45','warning','48%','79%','540 Mbps','99.8%'],
+    ['srv-bkp-03','192.168.5.3','idle','12%','31%','80 Mbps','100%'],
+    ['sw-core-01','10.0.0.1','critical','—','—','4.1 Gbps','98.3%'],
+    ['srv-prod-02','192.168.1.102','online','28%','55%','980 Mbps','99.9%'],
+    ['srv-cache-04','192.168.4.8','online','19%','43%','210 Mbps','100%'],
+    ['srv-app-06','192.168.3.22','online','41%','66%','450 Mbps','99.9%'],
+    ['srv-prod-09','192.168.1.109','offline','—','—','0 Mbps','0%'],
+  ];
+  const tbody = document.getElementById('serverTable');
+  servers.forEach(([name,ip,status,cpu,ram,traffic,uptime]) => {
+    const tagClass = status === 'online' ? 'tag-online' : status === 'critical' ? 'tag-offline' : status === 'warning' ? 'tag-warning' : 'tag-idle';
+    const cpuNum = parseInt(cpu) || 0;
+    const ramNum = parseInt(ram) || 0;
+    const cpuClass = cpuNum > 85 ? 'p-crit' : cpuNum > 65 ? 'p-warn' : 'p-ok';
+    const ramClass = ramNum > 85 ? 'p-crit' : ramNum > 65 ? 'p-warn' : 'p-ok';
+    tbody.innerHTML += `<tr>
+      <td class="name-col">${name}</td>
+      <td>${ip}</td>
+      <td><span class="tag ${tagClass}">${status.toUpperCase()}</span></td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill ${cpuClass}" style="width:${cpuNum}%;"></div></div>
+          <span style="min-width:32px;text-align:right;">${cpu}</span>
+        </div>
+      </td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill ${ramClass}" style="width:${ramNum}%;"></div></div>
+          <span style="min-width:32px;text-align:right;">${ram}</span>
+        </div>
+      </td>
+      <td>${traffic}</td>
+      <td>${uptime}</td>
+      <td><button class="cds-btn cds-btn-ghost" style="height:26px;font-size:11px;">→</button></td>
+    </tr>`;
+  });
+
+  
+  function nav(id, el) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(el) el.classList.add('active');
+  }
+
+  
+  function openModal(host) {
+    document.getElementById('modalHost').textContent = host;
+    document.getElementById('modalHost2').textContent = host;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+</script>
+</body>
+</html>

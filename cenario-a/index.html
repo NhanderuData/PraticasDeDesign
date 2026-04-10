@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ds="antd">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cenário A — Módulo de Auditoria ERP | Ant Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <style>
+    
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--ant-font-size-base, 14px);
+      color: var(--ant-color-text, rgba(0,0,0,.88));
+      background: var(--ant-color-bg-layout, #f5f5f5);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    
+    .app-header {
+      background: #fff;
+      border-bottom: 1px solid var(--ant-color-border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .app-header .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ant-color-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .app-header .logo span { font-size: 20px; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--ant-color-primary);
+      color: #fff; display: flex; align-items: center;
+      justify-content: center; font-weight: 600; font-size: 13px;
+      cursor: pointer;
+    }
+
+    
+    .layout { display: flex; flex: 1; }
+
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      border-right: 1px solid var(--ant-color-border);
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px; cursor: pointer;
+      font-size: 14px; color: var(--ant-color-text);
+      border-radius: 0;
+      transition: background .15s;
+    }
+    .sidebar-item:hover { background: #f0f0f0; }
+    .sidebar-item.active {
+      background: #e6f4ff;
+      color: var(--ant-color-primary);
+      font-weight: 600;
+      border-right: 3px solid var(--ant-color-primary);
+    }
+    .sidebar-item .icon { font-size: 16px; }
+
+    .main { flex: 1; padding: 24px; overflow-y: auto; }
+
+    
+    .screen { display: none; flex-direction: column; gap: 20px; }
+    .screen.active { display: flex; }
+
+    .tab-nav {
+      display: flex; gap: 0; border-bottom: 1px solid var(--ant-color-border);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 20px; font-size: 14px; font-weight: 500;
+      cursor: pointer; border: none; background: transparent;
+      border-bottom: 2px solid transparent;
+      color: var(--ant-color-text-secondary);
+      transition: all .2s;
+    }
+    .tab-btn.active {
+      color: var(--ant-color-primary);
+      border-bottom-color: var(--ant-color-primary);
+    }
+    .tab-btn:hover:not(.active) { color: var(--ant-color-text); }
+
+    
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat-card {
+      background: #fff; border-radius: var(--ant-border-radius);
+      border: 1px solid var(--ant-color-border);
+      padding: 20px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .stat-card .label {
+      font-size: 13px; color: var(--ant-color-text-secondary);
+    }
+    .stat-card .value {
+      font-size: 26px; font-weight: 700; color: var(--ant-color-text);
+    }
+    .stat-card .trend {
+      font-size: 12px; display: flex; align-items: center; gap: 4px;
+    }
+    .trend.up { color: var(--ant-color-success); }
+    .trend.down { color: var(--ant-color-error); }
+
+    
+    .filter-bar {
+      background: #fff; border: 1px solid var(--ant-color-border);
+      border-radius: var(--ant-border-radius);
+      padding: 16px 20px;
+      display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+    .filter-label { font-size: 12px; font-weight: 500; color: var(--ant-color-text-secondary); }
+    .filter-input, .filter-select {
+      height: 32px; padding: 0 12px;
+      border: 1px solid var(--ant-color-border);
+      border-radius: var(--ant-border-radius);
+      font-size: 14px; color: var(--ant-color-text);
+      background: #fff; outline: none; width: 100%;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .filter-input:focus, .filter-select:focus {
+      border-color: var(--ant-color-primary);
+      box-shadow: 0 0 0 2px rgba(22,119,255,.2);
+    }
+    .filter-actions { display: flex; gap: 8px; align-items: flex-end; }
+    .btn {
+      height: 32px; padding: 0 16px;
+      border-radius: var(--ant-border-radius);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all .2s;
+    }
+    .btn-primary { background: var(--ant-color-primary); color: #fff; border-color: var(--ant-color-primary); }
+    .btn-primary:hover { background: var(--ant-color-primary-hover); }
+    .btn-default { background: #fff; color: var(--ant-color-text); border-color: var(--ant-color-border); }
+    .btn-default:hover { border-color: var(--ant-color-primary); color: var(--ant-color-primary); }
+    .btn-danger { background: var(--ant-color-error); color: #fff; border-color: var(--ant-color-error); }
+    .btn-loading { position: relative; pointer-events: none; opacity: .7; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    
+    .table-wrap {
+      background: #fff; border: 1px solid var(--ant-color-border);
+      border-radius: var(--ant-border-radius); overflow: hidden;
+    }
+    .table-header {
+      padding: 14px 20px; border-bottom: 1px solid var(--ant-color-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .table-title { font-size: 15px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 10px 16px; text-align: left;
+      font-size: 13px; font-weight: 600;
+      color: var(--ant-color-text-secondary);
+      background: #fafafa;
+      border-bottom: 1px solid var(--ant-color-border);
+      white-space: nowrap; cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { background: #f0f0f0; }
+    tbody tr { border-bottom: 1px solid #f0f0f0; transition: background .15s; }
+    tbody tr:hover { background: #fafafa; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 12px 16px; font-size: 13px; }
+    .checkbox-cell { width: 40px; }
+    input[type="checkbox"] { cursor: pointer; }
+
+    
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;
+    }
+    .tag-success { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+    .tag-warning { background: #fffbe6; color: #d48806; border: 1px solid #ffe58f; }
+    .tag-error   { background: #fff2f0; color: #cf1322; border: 1px solid #ffa39e; }
+    .tag-default { background: #fafafa; color: rgba(0,0,0,.65); border: 1px solid var(--ant-color-border); }
+
+    
+    .pagination {
+      padding: 14px 20px; display: flex; justify-content: flex-end;
+      align-items: center; gap: 8px; border-top: 1px solid var(--ant-color-border);
+    }
+    .page-info { font-size: 13px; color: var(--ant-color-text-secondary); margin-right: 8px; }
+    .page-btn {
+      width: 32px; height: 32px; border-radius: var(--ant-border-radius);
+      border: 1px solid var(--ant-color-border);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 13px; background: #fff;
+      transition: all .2s; font-weight: 500;
+    }
+    .page-btn.active { background: var(--ant-color-primary); color: #fff; border-color: var(--ant-color-primary); }
+    .page-btn:hover:not(.active) { border-color: var(--ant-color-primary); color: var(--ant-color-primary); }
+
+    
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 8px;
+      width: 520px; max-width: 95vw;
+      box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      transform: scale(.95); transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-header {
+      padding: 18px 24px 16px; border-bottom: 1px solid var(--ant-color-border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-title { font-size: 16px; font-weight: 600; }
+    .modal-close { cursor: pointer; font-size: 18px; color: var(--ant-color-text-secondary); background: none; border: none; }
+    .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-label { font-size: 13px; font-weight: 500; }
+    .form-control {
+      height: 36px; padding: 0 12px; border-radius: var(--ant-border-radius);
+      border: 1px solid var(--ant-color-border); font-size: 14px;
+      transition: all .2s; outline: none;
+    }
+    .form-control:focus { border-color: var(--ant-color-primary); box-shadow: 0 0 0 2px rgba(22,119,255,.2); }
+    .form-control.error { border-color: var(--ant-color-error); }
+    .form-error { font-size: 12px; color: var(--ant-color-error); margin-top: 2px; }
+    .modal-footer {
+      padding: 14px 24px; border-top: 1px solid var(--ant-color-border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 60px 20px; gap: 12px;
+      background: #fff; border-radius: var(--ant-border-radius);
+      border: 1px solid var(--ant-color-border);
+    }
+    .empty-icon { font-size: 48px; }
+    .empty-title { font-size: 16px; font-weight: 600; }
+    .empty-desc { font-size: 14px; color: var(--ant-color-text-secondary); text-align: center; max-width: 360px; }
+
+    
+    .card {
+      background: #fff; border: 1px solid var(--ant-color-border);
+      border-radius: var(--ant-border-radius); padding: 24px;
+    }
+    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+    .form-section-title {
+      font-size: 14px; font-weight: 600; color: var(--ant-color-text-secondary);
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px dashed var(--ant-color-border);
+    }
+    textarea.form-control { height: auto; padding: 8px 12px; resize: vertical; }
+    .alert {
+      padding: 12px 16px; border-radius: var(--ant-border-radius);
+      font-size: 14px; display: flex; gap: 10px; align-items: flex-start;
+    }
+    .alert-success { background: #f6ffed; border: 1px solid #b7eb8f; color: #389e0d; }
+    .alert-error   { background: #fff2f0; border: 1px solid #ffa39e; color: #cf1322; }
+    .alert-warning { background: #fffbe6; border: 1px solid #ffe58f; color: #d48806; }
+
+    
+    .handoff-section {
+      background: #f8f9fa; border: 1px solid var(--ant-color-border);
+      border-radius: var(--ant-border-radius); padding: 20px;
+    }
+    .handoff-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+    .token-row { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .token-name { font-family: monospace; font-size: 12px; background: #fff; border: 1px solid var(--ant-color-border); padding: 2px 8px; border-radius: 4px; }
+    .color-chip { width: 20px; height: 20px; border-radius: 4px; border: 1px solid rgba(0,0,0,.1); flex-shrink: 0; }
+    .token-desc { font-size: 13px; color: var(--ant-color-text-secondary); }
+  </style>
+</head>
+<body>
+
+
+<header class="app-header">
+  <div class="logo"><span></span> AuditPro ERP</div>
+  <div class="header-right">
+    <span style="font-size:13px;color:var(--ant-color-text-secondary);">Ant Design · Cenário A</span>
+    <div class="avatar">AU</div>
+  </div>
+</header>
+
+
+<div class="layout">
+  
+  <nav class="sidebar">
+    <div class="sidebar-item active" onclick="navigate('tela1', this)"><span class="icon"></span> Dashboard</div>
+    <div class="sidebar-item" onclick="navigate('tela2', this)"><span class="icon"></span> Transações</div>
+    <div class="sidebar-item" onclick="navigate('tela3', this)"><span class="icon"></span> Validação</div>
+    <div class="sidebar-item" onclick="navigate('handoff', this)"><span class="icon"></span> Handoff</div>
+  </nav>
+
+  
+  <main class="main">
+
+    
+    <section id="tela1" class="screen active">
+      <h2 style="font-size:20px;font-weight:700;">Dashboard de Auditoria</h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="label">Total de Transações</div>
+          <div class="value">14.832</div>
+          <div class="trend up">↑ 8,3% este mês</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Pendentes de Revisão</div>
+          <div class="value" style="color:var(--ant-color-warning);">342</div>
+          <div class="trend down">↑ 12% vs. semana passada</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Aprovadas</div>
+          <div class="value" style="color:var(--ant-color-success);">13.891</div>
+          <div class="trend up">↑ 2% este mês</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Com Irregularidades</div>
+          <div class="value" style="color:var(--ant-color-error);">599</div>
+          <div class="trend down">↓ 5% este mês</div>
+        </div>
+      </div>
+
+      <div class="alert alert-warning">
+        <span></span>
+        <div><strong>Atenção:</strong> 23 transações acima de R$ 50.000 aguardam aprovação de segundo nível.</div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Atividade Recente</span>
+          <button class="btn btn-primary" onclick="navigate('tela2', document.querySelectorAll('.sidebar-item')[1])">Ver Todas →</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Data</th><th>Valor</th><th>Tipo</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>#TXN-9921</td><td>09/04/2026</td><td>R$ 128.450,00</td><td>Transferência</td><td><span class="tag tag-warning">Pendente</span></td></tr>
+            <tr><td>#TXN-9920</td><td>09/04/2026</td><td>R$ 3.200,00</td><td>Pagamento</td><td><span class="tag tag-success">Aprovada</span></td></tr>
+            <tr><td>#TXN-9919</td><td>08/04/2026</td><td>R$ 75.000,00</td><td>Débito</td><td><span class="tag tag-error">Irregular</span></td></tr>
+            <tr><td>#TXN-9918</td><td>08/04/2026</td><td>R$ 9.875,30</td><td>Crédito</td><td><span class="tag tag-success">Aprovada</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <section id="tela2" class="screen">
+      <h2 style="font-size:20px;font-weight:700;">Transações Financeiras</h2>
+
+      
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label class="filter-label">Período</label>
+          <input type="date" class="filter-input" value="2026-04-01" />
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Até</label>
+          <input type="date" class="filter-input" value="2026-04-09" />
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Status</label>
+          <select class="filter-select">
+            <option value="">Todos</option>
+            <option>Pendente</option>
+            <option>Aprovada</option>
+            <option>Irregular</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Tipo</label>
+          <select class="filter-select">
+            <option>Todos</option>
+            <option>Transferência</option>
+            <option>Pagamento</option>
+            <option>Crédito</option>
+            <option>Débito</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Valor mínimo (R$)</label>
+          <input type="number" class="filter-input" placeholder="0,00" />
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" id="searchBtn" onclick="simulateSearch()"> Filtrar</button>
+          <button class="btn btn-default">Limpar</button>
+        </div>
+      </div>
+
+      
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <div class="empty-icon"></div>
+        <div class="empty-title">Falha na conexão com o servidor.</div>
+        <div class="empty-desc">Não foi possível carregar as transações financeiras. Verifique sua conexão com a internet ou contate o suporte de TI.</div>
+        <button class="btn btn-primary" id="retryBtn" onclick="retrySearch()">Tentar Novamente</button>
+      </div>
+
+      
+      <div id="tableSection" class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Transações — 1–10 de 342</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-default"> Exportar CSV</button>
+            <button class="btn btn-primary" onclick="openModal()">+ Nova Revisão</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="checkbox-cell"><input type="checkbox" /></th>
+              <th>ID </th>
+              <th>Data </th>
+              <th>Descrição</th>
+              <th>Valor </th>
+              <th>Tipo</th>
+              <th>Auditor</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="txTable">
+            
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span class="page-info">Mostrando 1–10 de 342</span>
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <span>…</span>
+          <button class="page-btn">35</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="tela3" class="screen">
+      <h2 style="font-size:20px;font-weight:700;">Formulário de Validação</h2>
+
+      <div class="card">
+        <div class="card-title">Registrar Auditoria — Transação #TXN-9921</div>
+
+        <div class="form-section-title">DADOS DA TRANSAÇÃO</div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">ID da Transação</label>
+            <input type="text" class="form-control" value="#TXN-9921" readonly style="background:#fafafa;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor</label>
+            <input type="text" class="form-control" value="R$ 128.450,00" readonly style="background:#fafafa;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data</label>
+            <input type="date" class="form-control" value="2026-04-09" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select class="form-control">
+              <option selected>Transferência</option>
+              <option>Pagamento</option>
+              <option>Débito</option>
+              <option>Crédito</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section-title">AVALIAÇÃO DO AUDITOR</div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">Auditor Responsável *</label>
+            <input type="text" class="form-control" id="auditorInput" placeholder="Nome do auditor" />
+            <span class="form-error" id="auditorError" style="display:none;">Campo obrigatório.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nível de Risco *</label>
+            <select class="form-control" id="riskInput">
+              <option value="">Selecione…</option>
+              <option>Baixo</option>
+              <option>Médio</option>
+              <option>Alto</option>
+              <option>Crítico</option>
+            </select>
+            <span class="form-error" id="riskError" style="display:none;">Selecione o nível de risco.</span>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Justificativa / Parecer *</label>
+          <textarea rows="4" class="form-control" id="justInput" placeholder="Descreva detalhadamente o parecer da auditoria…"></textarea>
+          <span class="form-error" id="justError" style="display:none;">Parecer é obrigatório (mín. 30 caracteres).</span>
+        </div>
+
+        <div class="form-section-title">DECISÃO FINAL</div>
+        <div style="display:flex;gap:12px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+            <input type="radio" name="decision" value="aprovada" /> Aprovar Transação
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+            <input type="radio" name="decision" value="irregular" /> Marcar como Irregular
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+            <input type="radio" name="decision" value="pendente" checked /> Manter Pendente
+          </label>
+        </div>
+
+        <div id="formAlert" style="display:none;margin-bottom:16px;"></div>
+
+        <div style="display:flex;gap:12px;">
+          <button class="btn btn-primary" onclick="submitForm()">Salvar Auditoria</button>
+          <button class="btn btn-default">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="handoff" class="screen">
+      <h2 style="font-size:20px;font-weight:700;"> Especificação de Handoff</h2>
+      <p style="font-size:14px;color:var(--ant-color-text-secondary);margin-bottom:20px;">Design System: <strong>Ant Design 5</strong> · Cenário A — Módulo de Auditoria ERP</p>
+
+      <div class="handoff-section" style="margin-bottom:16px;">
+        <div class="handoff-title"> Tokens de Cor Aplicados</div>
+        <div class="token-row"><div class="color-chip" style="background:#1677FF;"></div><span class="token-name">ant-color-primary</span><span class="token-desc">#1677FF — Botões CTA, links, foco de input</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#52C41A;"></div><span class="token-name">ant-color-success</span><span class="token-desc">#52C41A — Tags de status "Aprovada"</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#FAAD14;"></div><span class="token-name">ant-color-warning</span><span class="token-desc">#FAAD14 — Tags de status "Pendente"</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#FF4D4F;"></div><span class="token-name">ant-color-error</span><span class="token-desc">#FF4D4F — Tags "Irregular", mensagens de erro</span></div>
+        <div class="token-row"><div class="color-chip" style="background:#F5F5F5;"></div><span class="token-name">ant-color-bg-layout</span><span class="token-desc">#F5F5F5 — Fundo geral da aplicação</span></div>
+      </div>
+
+      <div class="handoff-section" style="margin-bottom:16px;">
+        <div class="handoff-title"> Tokens de Tipografia</div>
+        <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;">
+          <div><span class="token-name">font-size-base</span> — 14px · Inter Regular · Line-height 1.57 — Corpo de texto geral</div>
+          <div><span class="token-name">font-size-lg</span> — 16px · Inter Medium · Line-height 24px — Subtítulos</div>
+          <div><span class="token-name">font-size-xl</span> — 20px · Inter SemiBold · Line-height 28px — Títulos de tela</div>
+          <div><span class="token-name">font-size-sm</span> — 12px · Inter Regular · Line-height 20px — Labels, legendas</div>
+        </div>
+      </div>
+
+      <div class="handoff-section">
+        <div class="handoff-title"> Anatomia do Estado de Erro (Empty State)</div>
+        <div style="font-size:13px;line-height:1.7;margin-bottom:12px;">
+          <strong>Contexto:</strong> O usuário tentou filtrar a tabela de auditoria, mas a conexão com o backend falhou.<br/>
+          <strong>Componente DS:</strong> <span class="token-name">Empty</span> com variação de ícone de erro de rede.<br/>
+          <strong>Título:</strong> "Falha na conexão com o servidor."<br/>
+          <strong>Descrição:</strong> "Não foi possível carregar as transações financeiras. Verifique sua conexão com a internet ou contate o suporte de TI."<br/>
+          <strong>CTA:</strong> "Tentar Novamente"<br/>
+          <strong>Comportamento:</strong> O botão ativa estado Loading (Spinner) por até 5 segundos enquanto refaz a requisição.
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--ant-color-text-secondary);">Visualizar o estado vivo:</span>
+          <button class="btn btn-default" onclick="navigate('tela2', document.querySelectorAll('.sidebar-item')[1]); setTimeout(simulateSearch, 300)">
+            → Simular erro na Tela 2
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar Alteração de Status</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warning" style="margin-bottom:0;">
+        <span></span>
+        <div>Esta ação irá alterar o status da transação <strong>#TXN-9921</strong>. Confirme as informações abaixo antes de prosseguir.</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Novo Status</label>
+          <select class="form-control">
+            <option>Aprovada</option>
+            <option selected>Pendente</option>
+            <option>Irregular</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motivo</label>
+          <input type="text" class="form-control" placeholder="Justificativa…" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal()">Confirmar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  
+  function navigate(screenId, el) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    if (el) el.classList.add('active');
+  }
+
+  
+  const rows = [
+    ['#TXN-9921','09/04/2026','Transferência Corporativa','R$ 128.450,00','Transferência','Ana Lima','tag-warning','Pendente'],
+    ['#TXN-9920','09/04/2026','Pagamento Fornecedor','R$ 3.200,00','Pagamento','Carlos Mota','tag-success','Aprovada'],
+    ['#TXN-9919','08/04/2026','Débito Suspeito','R$ 75.000,00','Débito','Rafael Neves','tag-error','Irregular'],
+    ['#TXN-9918','08/04/2026','Crédito Cliente VIP','R$ 9.875,30','Crédito','Ana Lima','tag-success','Aprovada'],
+    ['#TXN-9917','07/04/2026','Pagamento Imposto','R$ 45.320,00','Pagamento','Júlia Souza','tag-warning','Pendente'],
+    ['#TXN-9916','07/04/2026','Transferência Interna','R$ 12.000,00','Transferência','Carlos Mota','tag-success','Aprovada'],
+    ['#TXN-9915','06/04/2026','Débito Folha','R$ 230.000,00','Débito','Júlia Souza','tag-success','Aprovada'],
+    ['#TXN-9914','06/04/2026','Crédito Reembolso','R$ 540,00','Crédito','Rafael Neves','tag-success','Aprovada'],
+    ['#TXN-9913','05/04/2026','Pagamento Aluguel','R$ 18.500,00','Pagamento','Ana Lima','tag-warning','Pendente'],
+    ['#TXN-9912','05/04/2026','Transferência Filial','R$ 67.000,00','Transferência','Carlos Mota','tag-error','Irregular'],
+  ];
+  const tbody = document.getElementById('txTable');
+  rows.forEach(r => {
+    tbody.innerHTML += `<tr>
+      <td class="checkbox-cell"><input type="checkbox"/></td>
+      <td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td>
+      <td><strong>${r[3]}</strong></td><td>${r[4]}</td><td>${r[5]}</td>
+      <td><span class="tag ${r[6]}">${r[7]}</span></td>
+      <td><button class="btn btn-default" style="height:28px;font-size:12px;" onclick="openModal()">Revisar</button></td>
+    </tr>`;
+  });
+
+  
+  function simulateSearch() {
+    const btn = document.getElementById('searchBtn');
+    btn.classList.add('btn-loading');
+    btn.innerHTML = '<span class="spinner"></span> Buscando…';
+    setTimeout(() => {
+      btn.classList.remove('btn-loading');
+      btn.innerHTML = ' Filtrar';
+      document.getElementById('tableSection').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'flex';
+    }, 1800);
+  }
+
+  function retrySearch() {
+    const btn = document.getElementById('retryBtn');
+    btn.classList.add('btn-loading');
+    btn.innerHTML = '<span class="spinner"></span> Tentando…';
+    setTimeout(() => {
+      btn.classList.remove('btn-loading');
+      btn.innerHTML = 'Tentar Novamente';
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('tableSection').style.display = '';
+    }, 3000);
+  }
+
+  
+  function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+  
+  function submitForm() {
+    let valid = true;
+    const auditor = document.getElementById('auditorInput');
+    const risk = document.getElementById('riskInput');
+    const just = document.getElementById('justInput');
+    document.querySelectorAll('.form-error').forEach(e => e.style.display = 'none');
+    document.querySelectorAll('.form-control').forEach(c => c.classList.remove('error'));
+
+    if (!auditor.value.trim()) { showErr('auditorError', auditor); valid = false; }
+    if (!risk.value) { showErr('riskError', risk); valid = false; }
+    if (just.value.trim().length < 30) { showErr('justError', just); valid = false; }
+
+    const alert = document.getElementById('formAlert');
+    if (valid) {
+      alert.className = 'alert alert-success';
+      alert.innerHTML = ' Auditoria registrada com sucesso!';
+      alert.style.display = 'flex';
+    } else {
+      alert.className = 'alert alert-error';
+      alert.innerHTML = ' Corrija os campos destacados antes de salvar.';
+      alert.style.display = 'flex';
+    }
+  }
+  function showErr(errId, input) {
+    document.getElementById(errId).style.display = 'block';
+    input.classList.add('error');
+  }
+</script>
+</body>
+</html>

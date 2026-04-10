@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ds="material3">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Cenário C — App de Microinvestimentos | Material Design 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #e8e8e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 16px;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    
+    .phone {
+      width: 375px;
+      height: 780px;
+      background: var(--md-sys-color-surface, #FEF7FF);
+      border-radius: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25), 0 0 0 10px #1c1c1c, 0 0 0 12px #333;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    
+    .status-bar {
+      height: 44px;
+      background: var(--md-sys-color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+    }
+    .status-bar .time { font-size: 15px; font-weight: 700; color: #fff; }
+    .status-bar .icons { display: flex; gap: 6px; align-items: center; font-size: 13px; color: #fff; }
+
+    
+    .app-bar {
+      background: var(--md-sys-color-primary);
+      padding: 0 16px 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .app-bar .top-row { display: flex; align-items: center; justify-content: space-between; }
+    .app-bar .title { font-size: 22px; font-weight: 400; }
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--md-sys-color-surface);
+      scroll-behavior: smooth;
+    }
+    .content::-webkit-scrollbar { display: none; }
+
+    
+    .screen { display: none; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    
+    .bottom-nav {
+      background: #fff;
+      border-top: 1px solid rgba(0,0,0,.08);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 16px;
+      flex-shrink: 0;
+      box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; flex: 1;
+    }
+    .nav-pill {
+      width: 64px; height: 32px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; transition: background .2s;
+    }
+    .nav-item.active .nav-pill { background: var(--md-sys-color-primary-container); }
+    .nav-label { font-size: 12px; font-weight: 500; color: rgba(0,0,0,.6); }
+    .nav-item.active .nav-label { color: var(--md-sys-color-primary); font-weight: 600; }
+
+    
+    .balance-card {
+      margin: -1px 16px 16px;
+      background: var(--md-sys-color-primary);
+      border-radius: 16px;
+      padding: 20px;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(103,80,164,.3);
+    }
+    .balance-label { font-size: 14px; font-weight: 400; opacity: .85; margin-bottom: 4px; }
+    .balance-value { font-size: 36px; font-weight: 300; margin-bottom: 12px; }
+    .balance-row { display: flex; gap: 16px; }
+    .balance-sub { font-size: 13px; opacity: .8; }
+    .balance-sub strong { opacity: 1; font-weight: 600; }
+
+    
+    .section-header {
+      padding: 12px 16px 4px;
+      font-size: 14px; font-weight: 600;
+      color: var(--md-sys-color-primary);
+      letter-spacing: .3px;
+    }
+
+    
+    .quick-actions {
+      display: flex; gap: 8px; padding: 8px 16px 16px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .quick-actions::-webkit-scrollbar { display: none; }
+    .action-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      min-width: 72px; cursor: pointer;
+    }
+    .chip-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: var(--md-sys-color-primary-container);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; transition: transform .15s;
+    }
+    .action-chip:active .chip-icon { transform: scale(.93); }
+    .chip-label { font-size: 12px; font-weight: 500; color: var(--md-sys-color-on-surface); text-align: center; }
+
+    
+    .inv-list { padding: 4px 16px 80px; display: flex; flex-direction: column; gap: 10px; }
+    .inv-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer; transition: box-shadow .2s;
+    }
+    .inv-card:active { box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+    .inv-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .inv-info { flex: 1; }
+    .inv-name { font-size: 15px; font-weight: 500; }
+    .inv-sub { font-size: 13px; color: rgba(0,0,0,.5); }
+    .inv-value { text-align: right; }
+    .inv-amount { font-size: 16px; font-weight: 700; }
+    .inv-change { font-size: 12px; font-weight: 500; }
+    .pos { color: #2e7d32; }
+    .neg { color: var(--md-sys-color-error); }
+
+    
+    .fab {
+      position: absolute; bottom: 82px; right: 16px;
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--md-sys-color-primary-container);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; cursor: pointer; z-index: 10;
+      box-shadow: 0 4px 12px rgba(103,80,164,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .fab:active { transform: scale(.93); }
+
+    
+    .wizard-bar {
+      padding: 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .back-btn { font-size: 22px; cursor: pointer; color: var(--md-sys-color-on-surface); }
+    .wizard-title { font-size: 18px; font-weight: 500; }
+    .step-indicator { display: flex; gap: 6px; padding: 0 16px 16px; }
+    .step-dot { height: 4px; border-radius: 2px; flex: 1; background: var(--md-sys-color-surface-variant); }
+    .step-dot.done { background: var(--md-sys-color-primary); }
+
+    .wizard-content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .amount-display {
+      text-align: center; padding: 32px 16px 16px;
+    }
+    .amount-label { font-size: 14px; color: rgba(0,0,0,.6); margin-bottom: 8px; }
+    .amount-value { font-size: 48px; font-weight: 300; color: var(--md-sys-color-primary); }
+
+    .num-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 32px; }
+    .num-key {
+      height: 56px; border-radius: 28px; border: none;
+      font-size: 20px; font-weight: 400; cursor: pointer;
+      background: var(--md-sys-color-surface-variant);
+      color: var(--md-sys-color-on-surface);
+      transition: background .15s;
+    }
+    .num-key:active { background: var(--md-sys-color-primary-container); }
+
+    
+    .m3-field { display: flex; flex-direction: column; gap: 6px; }
+    .m3-label { font-size: 12px; font-weight: 500; color: var(--md-sys-color-primary); }
+    .m3-input {
+      border: none; border-bottom: 2px solid var(--md-sys-color-outline);
+      background: var(--md-sys-color-surface-variant);
+      border-radius: 4px 4px 0 0;
+      padding: 12px 16px; font-size: 16px; font-family: 'Roboto', sans-serif;
+      outline: none; color: var(--md-sys-color-on-surface);
+      transition: border-color .2s;
+    }
+    .m3-input:focus { border-bottom-color: var(--md-sys-color-primary); }
+    .m3-input.error { border-bottom-color: var(--md-sys-color-error); }
+    .field-error { font-size: 12px; color: var(--md-sys-color-error); }
+
+    
+    .m3-btn {
+      height: 48px; border-radius: 24px;
+      border: none; font-size: 16px; font-weight: 500;
+      font-family: 'Roboto', sans-serif; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%;
+    }
+    .m3-btn-filled { background: var(--md-sys-color-primary); color: #fff; }
+    .m3-btn-filled:hover { box-shadow: 0 2px 8px rgba(103,80,164,.4); }
+    .m3-btn-tonal { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); }
+    .m3-btn-outlined { background: transparent; border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-primary); }
+    .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    
+    .success-screen {
+      display: none; flex-direction: column; align-items: center;
+      justify-content: center; padding: 48px 24px; gap: 16px; text-align: center;
+    }
+    .success-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--md-sys-color-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; animation: pop .4s ease;
+    }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .success-title { font-size: 24px; font-weight: 400; }
+    .success-sub { font-size: 14px; color: rgba(0,0,0,.6); }
+
+    
+    .donut-section { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .legend-color { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .legend-name { font-size: 14px; flex: 1; }
+    .legend-pct { font-size: 14px; font-weight: 600; }
+
+    
+    .handoff-wrap { padding: 16px; overflow-y: auto; padding-bottom: 80px; }
+    .hd-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .hd-title { font-size: 14px; font-weight: 700; color: var(--md-sys-color-primary); margin-bottom: 12px; }
+    .token-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .color-chip { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.1); flex-shrink: 0; }
+    .token-name { font-family: monospace; font-size: 11px; background: var(--md-sys-color-surface-variant); padding: 2px 8px; border-radius: 4px; color: var(--md-sys-color-primary); }
+    .token-desc { font-size: 12px; color: rgba(0,0,0,.6); }
+  </style>
+</head>
+<body>
+
+
+<div class="phone">
+  
+  <div class="status-bar">
+    <span class="time">14:32</span>
+    <div class="icons"><span></span><span></span><span></span></div>
+  </div>
+
+  
+  <div class="app-bar" id="appBar">
+    <div class="top-row">
+      <span class="title" id="appBarTitle">Olá, Maria </span>
+      <div class="avatar-btn">M</div>
+    </div>
+  </div>
+
+  
+  <div class="content">
+
+    
+    <div id="tela1" class="screen active">
+      
+      <div class="balance-card">
+        <div class="balance-label">Saldo Total Investido</div>
+        <div class="balance-value">R$ 1.248,37</div>
+        <div class="balance-row">
+          <div class="balance-sub">Hoje: <strong style="color:#a5d6a7;">+R$ 12,45 (+1,0%)</strong></div>
+          <div class="balance-sub">Meta: <strong>R$ 5.000</strong></div>
+        </div>
+      </div>
+
+      
+      <div class="section-header">Ações Rápidas</div>
+      <div class="quick-actions">
+        <div class="action-chip" onclick="navScreen('tela2')">
+          <div class="chip-icon"></div>
+          <div class="chip-label">Investir</div>
+        </div>
+        <div class="action-chip">
+          <div class="chip-icon"></div>
+          <div class="chip-label">Resgatar</div>
+        </div>
+        <div class="action-chip" onclick="navScreen('tela3')">
+          <div class="chip-icon"></div>
+          <div class="chip-label">Carteira</div>
+        </div>
+        <div class="action-chip">
+          <div class="chip-icon"></div>
+          <div class="chip-label">Metas</div>
+        </div>
+        <div class="action-chip">
+          <div class="chip-icon"></div>
+          <div class="chip-label">Extrato</div>
+        </div>
+      </div>
+
+      
+      <div class="section-header">Meus Investimentos</div>
+      <div class="inv-list">
+        <div class="inv-card">
+          <div class="inv-icon" style="background:#e3f2fd;"></div>
+          <div class="inv-info">
+            <div class="inv-name">CDB Banco Inter</div>
+            <div class="inv-sub">Renda Fixa · 110% CDI</div>
+          </div>
+          <div class="inv-value">
+            <div class="inv-amount">R$ 500,00</div>
+            <div class="inv-change pos">+0,82% hoje</div>
+          </div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon" style="background:#e8f5e9;"></div>
+          <div class="inv-info">
+            <div class="inv-name">Tesouro Selic 2029</div>
+            <div class="inv-sub">Renda Fixa · Pós-fixado</div>
+          </div>
+          <div class="inv-value">
+            <div class="inv-amount">R$ 412,37</div>
+            <div class="inv-change pos">+0,49% hoje</div>
+          </div>
+        </div>
+        <div class="inv-card" onclick="navScreen('tela2')">
+          <div class="inv-icon" style="background:#fce4ec;"></div>
+          <div class="inv-info">
+            <div class="inv-name">FII KNRI11</div>
+            <div class="inv-sub">Fundos Imobiliários</div>
+          </div>
+          <div class="inv-value">
+            <div class="inv-amount">R$ 336,00</div>
+            <div class="inv-change neg">-0,31% hoje</div>
+          </div>
+        </div>
+        <div class="inv-card">
+          <div class="inv-icon" style="background:#f3e5f5;"></div>
+          <div class="inv-info">
+            <div class="inv-name">ETF IVVB11</div>
+            <div class="inv-sub">Ações Int. · S&P 500</div>
+          </div>
+          <div class="inv-value">
+            <div class="inv-amount">R$ 0,00</div>
+            <div class="inv-change" style="color:rgba(0,0,0,.4);">— Adicionar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="tela2" class="screen">
+      
+      <div id="step1">
+        <div class="wizard-bar">
+          <span class="back-btn" onclick="navScreen('tela1')">←</span>
+          <span class="wizard-title">Novo Investimento</span>
+        </div>
+        <div class="step-indicator">
+          <div class="step-dot done"></div>
+          <div class="step-dot"></div>
+          <div class="step-dot"></div>
+        </div>
+        <div class="amount-display">
+          <div class="amount-label">Quanto deseja investir?</div>
+          <div class="amount-value" id="amountDisplay">R$ 0</div>
+        </div>
+        <div class="num-pad">
+          <button class="num-key" onclick="addNum('1')">1</button>
+          <button class="num-key" onclick="addNum('2')">2</button>
+          <button class="num-key" onclick="addNum('3')">3</button>
+          <button class="num-key" onclick="addNum('4')">4</button>
+          <button class="num-key" onclick="addNum('5')">5</button>
+          <button class="num-key" onclick="addNum('6')">6</button>
+          <button class="num-key" onclick="addNum('7')">7</button>
+          <button class="num-key" onclick="addNum('8')">8</button>
+          <button class="num-key" onclick="addNum('9')">9</button>
+          <button class="num-key" onclick="addNum(',')">‚</button>
+          <button class="num-key" onclick="addNum('0')">0</button>
+          <button class="num-key" onclick="delNum()">⌫</button>
+        </div>
+        <div style="padding:24px 16px;">
+          <button class="m3-btn m3-btn-filled" onclick="goStep(2)">Continuar →</button>
+        </div>
+      </div>
+
+      
+      <div id="step2" style="display:none;">
+        <div class="wizard-bar">
+          <span class="back-btn" onclick="goStep(1)">←</span>
+          <span class="wizard-title">Confirmar Dados</span>
+        </div>
+        <div class="step-indicator">
+          <div class="step-dot done"></div>
+          <div class="step-dot done"></div>
+          <div class="step-dot"></div>
+        </div>
+        <div class="wizard-content">
+          <div class="m3-field">
+            <label class="m3-label">Produto</label>
+            <select class="m3-input" id="productSelect">
+              <option>CDB Banco Inter — 110% CDI</option>
+              <option>Tesouro Selic 2029</option>
+              <option>FII KNRI11</option>
+              <option>ETF IVVB11</option>
+            </select>
+          </div>
+          <div class="m3-field">
+            <label class="m3-label">Valor</label>
+            <input type="text" class="m3-input" id="amountConfirm" readonly />
+          </div>
+          <div class="m3-field">
+            <label class="m3-label">Senha de Confirmação *</label>
+            <input type="password" class="m3-input" id="pinInput" placeholder="••••" maxlength="6" />
+            <span class="field-error" id="pinError" style="display:none;">Senha inválida. Tente novamente.</span>
+          </div>
+          <div style="background:var(--md-sys-color-surface-variant);border-radius:12px;padding:14px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Resumo</div>
+            <div style="font-size:13px;color:rgba(0,0,0,.6);line-height:1.8;">
+              Produto: <strong id="summaryProduct">—</strong><br/>
+              Valor: <strong id="summaryAmount">—</strong><br/>
+              Liquidez: D+0 (disponível imediatamente)<br/>
+              Taxa: 0% (sem taxa de corretagem)
+            </div>
+          </div>
+          <button class="m3-btn m3-btn-filled" id="confirmBtn" onclick="confirmInvest()">Confirmar Investimento</button>
+          <button class="m3-btn m3-btn-outlined" onclick="goStep(1)">Voltar</button>
+        </div>
+      </div>
+
+      
+      <div id="step3" class="success-screen">
+        <div class="success-circle"></div>
+        <div class="success-title">Investimento Realizado!</div>
+        <div class="success-sub" id="successMsg">Seu investimento foi confirmado com sucesso.</div>
+        <button class="m3-btn m3-btn-filled" style="margin-top:16px;" onclick="navScreen('tela1')">Voltar ao Início</button>
+      </div>
+    </div>
+
+    
+    <div id="tela3" class="screen">
+      <div class="wizard-bar">
+        <span class="back-btn" onclick="navScreen('tela1')">←</span>
+        <span class="wizard-title">Minha Carteira</span>
+      </div>
+      <div class="donut-section">
+        <svg viewBox="0 0 160 160" width="160" height="160">
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#e8e0f0" stroke-width="24"/>
+          
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#6750A4" stroke-width="24"
+            stroke-dasharray="150.8 376.99" transform="rotate(-90 80 80)"/>
+          
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#42BE65" stroke-width="24"
+            stroke-dasharray="124.4 376.99" stroke-dashoffset="-150.8" transform="rotate(-90 80 80)"/>
+          
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#F1C21B" stroke-width="24"
+            stroke-dasharray="101.8 376.99" stroke-dashoffset="-275.2" transform="rotate(-90 80 80)"/>
+          <text x="80" y="76" text-anchor="middle" font-size="13" fill="#1c1b1f" font-family="'Roboto'">Total</text>
+          <text x="80" y="94" text-anchor="middle" font-size="14" fill="#6750A4" font-weight="700" font-family="'Roboto'">R$1.248</text>
+        </svg>
+        <div class="donut-legend" style="width:100%;">
+          <div class="legend-item"><div class="legend-color" style="background:#6750A4;"></div><span class="legend-name">CDB Banco Inter</span><span class="legend-pct">40%</span></div>
+          <div class="legend-item"><div class="legend-color" style="background:#42BE65;"></div><span class="legend-name">Tesouro Selic</span><span class="legend-pct">33%</span></div>
+          <div class="legend-item"><div class="legend-color" style="background:#F1C21B;"></div><span class="legend-name">FII KNRI11</span><span class="legend-pct">27%</span></div>
+        </div>
+
+        <div style="width:100%;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px;">Desempenho</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span style="color:rgba(0,0,0,.6);">Invested</span><span>R$ 1.200,00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span style="color:rgba(0,0,0,.6);">Retorno Total</span><span class="pos">+R$ 48,37</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:rgba(0,0,0,.6);">Rentab. Total</span><span class="pos">+4,03%</span></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="handoff" class="screen">
+      <div style="padding:16px 16px 0;">
+        <div style="font-size:18px;font-weight:500;margin-bottom:4px;"> Handoff</div>
+        <div style="font-size:12px;color:rgba(0,0,0,.5);margin-bottom:16px;">Material Design 3 · Cenário C</div>
+      </div>
+      <div class="handoff-wrap">
+        <div class="hd-card">
+          <div class="hd-title"> Tokens de Cor (MD3)</div>
+          <div class="token-row"><div class="color-chip" style="background:#6750A4;"></div><span class="token-name">md.sys.color.primary</span><span class="token-desc">Botões, destaques</span></div>
+          <div class="token-row"><div class="color-chip" style="background:#EADDFF;"></div><span class="token-name">md.sys.color.primary-container</span><span class="token-desc">Chips, ícones de ação</span></div>
+          <div class="token-row"><div class="color-chip" style="background:#FEF7FF;"></div><span class="token-name">md.sys.color.surface</span><span class="token-desc">Fundo principal</span></div>
+          <div class="token-row"><div class="color-chip" style="background:#E7E0EC;"></div><span class="token-name">md.sys.color.surface-variant</span><span class="token-desc">Campos de texto</span></div>
+          <div class="token-row"><div class="color-chip" style="background:#B3261E;"></div><span class="token-name">md.sys.color.error</span><span class="token-desc">Erros e alertas</span></div>
+        </div>
+        <div class="hd-card">
+          <div class="hd-title"> Tipografia (Roboto)</div>
+          <div style="font-size:12px;color:rgba(0,0,0,.6);line-height:1.9;">
+            <div><span class="token-name">Headline Large</span> — 32px · Regular · lh 40px — Títulos de tela</div>
+            <div><span class="token-name">Title Large</span> — 22px · Regular · lh 28px — App Bar</div>
+            <div><span class="token-name">Body Medium</span> — 14px · Regular · lh 20px — Corpo de texto</div>
+            <div><span class="token-name">Label Small</span> — 11px · Medium · lh 16px — Labels de nav</div>
+          </div>
+        </div>
+        <div class="hd-card">
+          <div class="hd-title"> Componentes Utilizados</div>
+          <div style="font-size:12px;color:rgba(0,0,0,.6);line-height:1.9;">
+            <div><span class="token-name">NavigationBar</span> — Barra de navegação inferior</div>
+            <div><span class="token-name">FAB</span> — Floating Action Button (Investir)</div>
+            <div><span class="token-name">FilledButton</span> — CTA principal</div>
+            <div><span class="token-name">OutlinedTextField</span> — Campos de formulário</div>
+            <div><span class="token-name">Card (Elevated)</span> — Cards de investimento</div>
+            <div><span class="token-name">LinearProgressIndicator</span> — Progresso de metas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  
+  <div class="fab" onclick="navScreen('tela2')"></div>
+
+  
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="navScreen('tela1'); setNav('nav-home')">
+      <div class="nav-pill"></div>
+      <div class="nav-label">Início</div>
+    </div>
+    <div class="nav-item" id="nav-inv" onclick="navScreen('tela2'); setNav('nav-inv')">
+      <div class="nav-pill"></div>
+      <div class="nav-label">Investir</div>
+    </div>
+    <div class="nav-item" id="nav-port" onclick="navScreen('tela3'); setNav('nav-port')">
+      <div class="nav-pill"></div>
+      <div class="nav-label">Carteira</div>
+    </div>
+    <div class="nav-item" id="nav-hd" onclick="navScreen('handoff'); setNav('nav-hd')">
+      <div class="nav-pill"></div>
+      <div class="nav-label">Handoff</div>
+    </div>
+  </nav>
+</div>
+
+
+<div style="max-width:400px;flex:1;min-width:280px;">
+  <h2 style="font-size:22px;font-weight:600;margin-bottom:8px;font-family:'Roboto';">Cenário C</h2>
+  <p style="font-size:14px;color:#555;margin-bottom:20px;line-height:1.6;">App de Microinvestimentos para Jovens<br/><strong>Design System:</strong> Material Design 3 (Google)</p>
+
+  <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.1);">
+    <h3 style="font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;"> Telas Implementadas</h3>
+    <div style="font-size:13px;line-height:2;color:#333;">
+      <div> <strong>Tela 1 — Home:</strong> Saldo, ações rápidas, lista de investimentos</div>
+      <div> <strong>Tela 2 — Wizard Investir:</strong> Teclado numérico → Confirmação → Sucesso</div>
+      <div> <strong>Tela 3 — Carteira:</strong> Donut chart + desempenho</div>
+      <div> <strong>Handoff:</strong> Tokens e componentes documentados</div>
+    </div>
+  </div>
+
+  <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.1);">
+    <h3 style="font-size:15px;font-weight:600;color:#6750A4;margin-bottom:12px;"> Como Navegar</h3>
+    <div style="font-size:13px;line-height:2;color:#555;">
+      <div>→ Use a barra de navegação inferior</div>
+      <div>→ Clique em "Investir" ou nos cards para o wizard</div>
+      <div>→ Digite um valor e avance pelo wizard</div>
+      <div>→ Use senha <strong>1234</strong> para confirmar</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  
+  function navScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.content').scrollTop = 0;
+
+    const titles = { tela1: 'Olá, Maria ', tela2: 'Investir', tela3: 'Minha Carteira', handoff: 'Handoff' };
+    document.getElementById('appBarTitle').textContent = titles[id] || '';
+  }
+  function setNav(activeId) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(activeId).classList.add('active');
+  }
+
+  
+  let rawAmount = '';
+  function addNum(v) {
+    if (v === ',' && rawAmount.includes(',')) return;
+    if (rawAmount.includes(',') && rawAmount.split(',')[1].length >= 2) return;
+    rawAmount += v;
+    updateDisplay();
+  }
+  function delNum() { rawAmount = rawAmount.slice(0, -1); updateDisplay(); }
+  function updateDisplay() {
+    const val = rawAmount || '0';
+    document.getElementById('amountDisplay').textContent = 'R$ ' + val;
+  }
+
+  
+  function goStep(n) {
+    [1,2,3].forEach(i => {
+      const el = document.getElementById('step' + i);
+      if (el) el.style.display = 'none';
+    });
+    document.getElementById('step' + n).style.display = (n === 3 ? 'flex' : 'block');
+    if (n === 2) {
+      document.getElementById('amountConfirm').value = 'R$ ' + (rawAmount || '0');
+      const prod = document.getElementById('productSelect').value;
+      document.getElementById('summaryProduct').textContent = prod;
+      document.getElementById('summaryAmount').textContent = 'R$ ' + (rawAmount || '0');
+    }
+    if (n === 3) {
+      document.getElementById('successMsg').textContent =
+        `Você investiu R$ ${rawAmount || '0'} em ${document.getElementById('productSelect').value}.`;
+    }
+  }
+
+  function confirmInvest() {
+    const pin = document.getElementById('pinInput').value;
+    const btn = document.getElementById('confirmBtn');
+    document.getElementById('pinError').style.display = 'none';
+    document.getElementById('pinInput').classList.remove('error');
+
+    if (pin !== '1234') {
+      document.getElementById('pinError').style.display = 'block';
+      document.getElementById('pinInput').classList.add('error');
+      return;
+    }
+    btn.innerHTML = '<div class="spinner"></div> Processando…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = 'Confirmar Investimento';
+      btn.disabled = false;
+      goStep(3);
+    }, 2000);
+  }
+</script>
+</body>
+</html>

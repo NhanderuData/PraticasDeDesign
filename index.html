@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prática com Design Systems — Índice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: #fff;
+    }
+    .header { text-align: center; margin-bottom: 48px; }
+    .header h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 16px; opacity: .7; max-width: 600px; line-height: 1.6; }
+    .cards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; max-width: 1000px; }
+    .card {
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 20px;
+      padding: 32px 28px;
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,.3);
+    }
+    .card-icon { font-size: 48px; }
+    .card-ds { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: .6; text-transform: uppercase; }
+    .card-title { font-size: 20px; font-weight: 700; }
+    .card-desc { font-size: 14px; opacity: .7; line-height: 1.6; }
+    .card-tag {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 4px 12px; border-radius: 20px; align-self: flex-start;
+    }
+    .tag-a { background: rgba(22,119,255,.3); color: #79b8ff; }
+    .tag-b { background: rgba(69,137,255,.3); color: #78a9ff; }
+    .tag-c { background: rgba(103,80,164,.3); color: #d0bcff; }
+    .arrow { font-size: 20px; opacity: .5; align-self: flex-end; }
+    .footer { margin-top: 48px; font-size: 13px; opacity: .5; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1> Prática com Design Systems</h1>
+    <p>Implementação de Design Systems de mercado — Material Design 3, Ant Design e Carbon Design System (IBM).</p>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="cenario-a/index.html">
+      <div class="card-icon"></div>
+      <div class="card-ds">Ant Design 5 (Alibaba)</div>
+      <div class="card-title">Cenário A — Módulo de Auditoria ERP</div>
+      <div class="card-desc">Tabelas de dados complexas, filtros múltiplos, formulários de validação densos e modais de confirmação de status.</div>
+      <span class="card-tag tag-a">Processos e Gestão</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card" href="cenario-b/index.html">
+      <div class="card-icon"></div>
+      <div class="card-ds">Carbon Design System (IBM)</div>
+      <div class="card-title">Cenário B — Dashboard de Tráfego de Redes</div>
+      <div class="card-desc">Monitoramento de servidores em tempo real, gráficos, status tags e alta densidade de dados. Modo Noturno obrigatório.</div>
+      <span class="card-tag tag-b">Densidade de Dados</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card" href="cenario-c/index.html">
+      <div class="card-icon"></div>
+      <div class="card-ds">Material Design 3 (Google)</div>
+      <div class="card-title">Cenário C — App de Microinvestimentos</div>
+      <div class="card-desc">Navegação mobile-first, componentes táteis, saldos e wizard passo a passo para investimentos.</div>
+      <span class="card-tag tag-c">Conversão Mobile</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="footer">Atividade prática — Implementação de Design Systems · Tokens, Componentes e Handoff</div>
+</body>
+</html>

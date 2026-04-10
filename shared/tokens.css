@@ -1,0 +1,84 @@
+
+
+
+:root[data-ds="material3"] {
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-surface: #FEF7FF;
+  --md-sys-color-on-surface: #1C1B1F;
+  --md-sys-color-surface-variant: #E7E0EC;
+  --md-sys-color-error: #B3261E;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-outline: #79747E;
+  --md-sys-color-secondary: #625B71;
+
+  --md-sys-typescale-headline-large-font: 'Roboto', sans-serif;
+  --md-sys-typescale-headline-large-size: 32px;
+  --md-sys-typescale-headline-large-line-height: 40px;
+  --md-sys-typescale-headline-large-weight: 400;
+
+  --md-sys-typescale-body-medium-font: 'Roboto', sans-serif;
+  --md-sys-typescale-body-medium-size: 14px;
+  --md-sys-typescale-body-medium-line-height: 20px;
+  --md-sys-typescale-body-medium-weight: 400;
+
+  --spacing-unit: 8px;
+}
+
+
+:root[data-ds="antd"] {
+  --ant-color-primary: #1677FF;
+  --ant-color-primary-hover: #4096FF;
+  --ant-color-success: #52C41A;
+  --ant-color-warning: #FAAD14;
+  --ant-color-error: #FF4D4F;
+  --ant-color-bg-base: #FFFFFF;
+  --ant-color-bg-container: #FFFFFF;
+  --ant-color-bg-layout: #F5F5F5;
+  --ant-color-text: rgba(0,0,0,0.88);
+  --ant-color-text-secondary: rgba(0,0,0,0.45);
+  --ant-color-border: #D9D9D9;
+  --ant-border-radius: 6px;
+
+  --ant-font-size-base: 14px;
+  --ant-font-size-lg: 16px;
+  --ant-font-size-xl: 20px;
+  --ant-line-height: 1.5714;
+
+  --spacing-unit: 8px;
+}
+
+
+:root[data-ds="carbon"] {
+  --cds-background: #161616;
+  --cds-background-hover: #262626;
+  --cds-layer-01: #262626;
+  --cds-layer-02: #393939;
+  --cds-layer-accent-01: #393939;
+  --cds-text-primary: #F4F4F4;
+  --cds-text-secondary: #C6C6C6;
+  --cds-text-placeholder: #6F6F6F;
+  --cds-border-subtle-00: #393939;
+  --cds-border-strong-01: #6F6F6F;
+
+  --cds-interactive: #4589FF;
+  --cds-link-primary: #78A9FF;
+  --cds-support-error: #FF8389;
+  --cds-support-warning: #F1C21B;
+  --cds-support-success: #42BE65;
+  --cds-support-info: #4589FF;
+  --cds-tag-red: #FA4D56;
+  --cds-tag-green: #42BE65;
+  --cds-tag-yellow: #F1C21B;
+  --cds-tag-blue: #4589FF;
+
+  --cds-font-family: 'IBM Plex Sans', sans-serif;
+  --cds-productive-heading-04-size: 28px;
+  --cds-productive-heading-04-line-height: 36px;
+  --cds-body-01-size: 14px;
+  --cds-body-01-line-height: 20px;
+  --cds-label-01-size: 12px;
+
+  --spacing-unit: 8px;
+}
